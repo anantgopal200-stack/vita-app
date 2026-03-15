@@ -1,72 +1,126 @@
-{
-  "name": "my-project",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint ."
-  },
-  "dependencies": {
-    "@hookform/resolvers": "^3.9.1",
-    "@vercel/analytics": "1.6.1",
-    "@radix-ui/react-accordion": "1.2.12",
-    "@radix-ui/react-alert-dialog": "1.1.15",
-    "@radix-ui/react-aspect-ratio": "1.1.8",
-    "@radix-ui/react-avatar": "1.1.11",
-    "@radix-ui/react-checkbox": "1.3.3",
-    "@radix-ui/react-collapsible": "1.1.12",
-    "@radix-ui/react-context-menu": "2.2.16",
-    "@radix-ui/react-dialog": "1.1.15",
-    "@radix-ui/react-dropdown-menu": "2.1.16",
-    "@radix-ui/react-hover-card": "1.1.15",
-    "@radix-ui/react-label": "2.1.8",
-    "@radix-ui/react-menubar": "1.1.16",
-    "@radix-ui/react-navigation-menu": "1.2.14",
-    "@radix-ui/react-popover": "1.1.15",
-    "@radix-ui/react-progress": "1.1.8",
-    "@radix-ui/react-radio-group": "1.3.8",
-    "@radix-ui/react-scroll-area": "1.2.10",
-    "@radix-ui/react-select": "2.2.6",
-    "@radix-ui/react-separator": "1.1.8",
-    "@radix-ui/react-slider": "1.3.6",
-    "@radix-ui/react-slot": "1.2.4",
-    "@radix-ui/react-switch": "1.2.6",
-    "@radix-ui/react-tabs": "1.1.13",
-    "@radix-ui/react-toast": "1.2.15",
-    "@radix-ui/react-toggle": "1.1.10",
-    "@radix-ui/react-toggle-group": "1.1.11",
-    "@radix-ui/react-tooltip": "1.2.8",
-    "autoprefixer": "^10.4.20",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "cmdk": "1.1.1",
-    "date-fns": "4.1.0",
-    "embla-carousel-react": "8.6.0",
-    "input-otp": "1.4.2",
-    "lucide-react": "^0.564.0",
-    "next": "16.1.6",
-    "next-themes": "^0.4.6",
-    "react": "19.2.4",
-    "react-day-picker": "9.13.2",
-    "react-dom": "19.2.4",
-    "react-hook-form": "^7.54.1",
-    "react-resizable-panels": "^2.1.7",
-    "recharts": "2.15.0",
-    "sonner": "^1.7.1",
-    "tailwind-merge": "^3.3.1",
-    "vaul": "^1.1.2",
-    "zod": "^3.24.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.2.0",
-    "@types/node": "^22",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "postcss": "^8.5",
-    "tailwindcss": "^4.2.0",
-    "tw-animate-css": "1.3.3",
-    "typescript": "5.7.3"
-  }
+"use client";
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
+
+export default function VitaApplicationForm() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    full_name: "",
+    phone_number: "",
+    company_role: "",
+    referred_by: "",
+  });
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+
+    const { error } = await supabase.from("members").insert([
+      {
+        full_name: formData.full_name,
+        phone_number: formData.phone_number,
+        company_role: formData.company_role,
+        referred_by: formData.referred_by,
+        application_status: "waitlisted",
+      },
+    ]);
+
+    if (error) {
+      // Basic error handling; adjust as needed
+      // eslint-disable-next-line no-alert
+      alert("Something went wrong. Please try again.");
+      setLoading(false);
+    } else {
+      setLoading(false);
+      router.push("/waitlist");
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F5F1E8] flex flex-col items-center justify-center p-6 text-[#2B2B2B]">
+      <div className="max-w-md w-full space-y-8 text-center">
+        <h1 className="text-6xl font-serif tracking-tighter mb-2">VITA</h1>
+        <p className="text-sm tracking-[0.2em] uppercase mb-12 text-gray-500">
+          Get Out. Get Active. Meet People.
+        </p>
+
+        <form onSubmit={handleSubmit} className="space-y-6 text-left">
+          <div>
+            <label className="block text-xs uppercase tracking-widest mb-2 font-medium">
+              Full Name
+            </label>
+            <input
+              required
+              type="text"
+              placeholder="Govind Gopal"
+              className="w-full bg-transparent border-b border-gray-300 py-2 focus:outline-none focus:border-[#2F3A2F] transition-colors"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setFormData({ ...formData, full_name: e.target.value })
+              }
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs uppercase tracking-widest mb-2 font-medium">
+              Phone Number
+            </label>
+            <input
+              required
+              type="tel"
+              placeholder="+91..."
+              className="w-full bg-transparent border-b border-gray-300 py-2 focus:outline-none focus:border-[#2F3A2F] transition-colors"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setFormData({ ...formData, phone_number: e.target.value })
+              }
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs uppercase tracking-widest mb-2 font-medium">
+              Company &amp; Role
+            </label>
+            <input
+              required
+              type="text"
+              placeholder="Founder at VITA"
+              className="w-full bg-transparent border-b border-gray-300 py-2 focus:outline-none focus:border-[#2F3A2F] transition-colors"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setFormData({ ...formData, company_role: e.target.value })
+              }
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs uppercase tracking-widest mb-2 font-medium">
+              Who referred you?
+            </label>
+            <input
+              required
+              type="text"
+              placeholder="Name of member"
+              className="w-full bg-transparent border-b border-gray-300 py-2 focus:outline-none focus:border-[#2F3A2F] transition-colors"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setFormData({ ...formData, referred_by: e.target.value })
+              }
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full mt-10 bg-[#2F3A2F] text-white py-4 uppercase tracking-[0.3em] text-xs hover:bg-black transition-all disabled:opacity-60"
+          >
+            {loading ? "Submitting..." : "Apply for Membership"}
+          </button>
+        </form>
+
+        <p className="text-[10px] uppercase tracking-widest text-gray-400 mt-12">
+          Invitation Required — Bangalore Chapter
+        </p>
+      </div>
+    </div>
+  );
 }
