@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabaseClient";
 
 export default function VitaApplicationForm() {
   const router = useRouter();
@@ -18,24 +17,40 @@ export default function VitaApplicationForm() {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await supabase.from("members").insert([
-      {
-        full_name: formData.full_name,
-        phone_number: formData.phone_number,
-        company_role: formData.company_role,
-        referred_by: formData.referred_by,
-        application_status: "waitlisted",
-      },
-    ]);
+    try {
+      console.log("Submitting member to /api/members with data:", formData);
 
-    if (error) {
-      // Basic error handling; adjust as needed
-      // eslint-disable-next-line no-alert
-      alert("Something went wrong. Please try again.");
-      setLoading(false);
-    } else {
+      const response = await fetch("/api/members", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const responseBody = await response.json().catch(() => null);
+
+      console.log("Response from /api/members:", {
+        status: response.status,
+        ok: response.ok,
+        body: responseBody,
+      });
+
+      if (!response.ok) {
+        console.error("Error inserting member:", responseBody);
+        // eslint-disable-next-line no-alert
+        alert("Something went wrong. Please check the console for details.");
+        setLoading(false);
+        return;
+      }
+
       setLoading(false);
       router.push("/waitlist");
+    } catch (err) {
+      console.error("Network or unexpected error on submit:", err);
+      // eslint-disable-next-line no-alert
+      alert("Unexpected error. Please check the console for details.");
+      setLoading(false);
     }
   };
 
